@@ -5,8 +5,10 @@ import android.content.SharedPreferences
 import com.example.alarmaapp.ble.BleConstants
 import com.example.alarmaapp.ble.BleDevice
 import com.example.alarmaapp.ble.BleManager
+import com.example.alarmaapp.settings.AppSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import java.util.TimeZone
 
 class BleRepository(context: Context, private val defaultAesKey: String) {
 
@@ -82,6 +84,29 @@ class BleRepository(context: Context, private val defaultAesKey: String) {
 
     fun sendToggleCommand() {
         bleManager.sendCommand(BleConstants.COMMAND_TOGGLE)
+    }
+
+    /** Envia la hora local actual en segundos para el reloj RTC del ESP32. */
+    fun syncLocalTime() {
+        val nowUtcMs = System.currentTimeMillis()
+        val offsetMs = TimeZone.getDefault().getOffset(nowUtcMs)
+        val localEpochSec = (nowUtcMs + offsetMs) / 1000L
+        bleManager.sendCommand("${BleConstants.COMMAND_SYNC_TIME_PREFIX}$localEpochSec")
+    }
+
+    /** Envia la politica de Deep Sleep, autoapagado y horario al ESP32. */
+    fun sendPowerConfig(settings: AppSettings.Values) {
+        val schedFlag = if (settings.sleepScheduleEnabled) 1 else 0
+        val cmd = "${BleConstants.COMMAND_POWER_CONFIG_PREFIX}" +
+            "${settings.deepSleepIdleMinutes}," +
+            "${settings.powerOffIdleHours}," +
+            "$schedFlag," +
+            "${settings.sleepScheduleDaysMask}," +
+            "${settings.sleepStartMinutes}," +
+            "${settings.sleepEndMinutes}," +
+            "${settings.deepSleepWakeIntervalSec}," +
+            "${settings.deepSleepBleWaitSec}"
+        bleManager.sendCommand(cmd)
     }
     
     fun saveDeviceConfig(deviceAddress: String, deviceName: String, password: String) {

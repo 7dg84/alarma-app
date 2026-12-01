@@ -25,6 +25,12 @@ object BleConstants {
     const val COMMAND_BUTTON2_DOWN = "5"    // Boton 2 presionado (GPIO 12)
     const val COMMAND_BUTTON2_UP = "5u"     // Boton 2 liberado
 
+    // Comandos de reloj y ahorro de energia (Deep Sleep / Corte de GND)
+    const val COMMAND_SYNC_TIME_PREFIX = "T:"
+    const val COMMAND_POWER_CONFIG_PREFIX = "P:"
+    const val COMMAND_SLEEP_NOW = "S:1"
+    const val COMMAND_POWER_CUT_NOW = "S:2"
+
     // Mientras un boton momentaneo esta presionado, la app reenvia el comando
     // "down" cada este intervalo. El firmware lo usa como keep-alive y libera
     // la salida si deja de recibirlo (HOLD_TIMEOUT_MS en board_config.h).

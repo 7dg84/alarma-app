@@ -221,10 +221,19 @@ fun MainScreen(
             scannedDevices = uiState.scannedDevices,
             savedDeviceAddress = uiState.savedDeviceAddress,
             savedPassword = uiState.savedAESKey,
+            isConnected = uiState.isConnected,
             backgroundServiceEnabled = uiState.backgroundServiceEnabled,
             reconnectEnabled = uiState.reconnectEnabled,
             autoConnectEnabled = uiState.autoConnectEnabled,
             autoStartEnabled = uiState.autoStartEnabled,
+            deepSleepIdleMinutes = uiState.deepSleepIdleMinutes,
+            powerOffIdleHours = uiState.powerOffIdleHours,
+            sleepScheduleEnabled = uiState.sleepScheduleEnabled,
+            sleepScheduleDaysMask = uiState.sleepScheduleDaysMask,
+            sleepStartMinutes = uiState.sleepStartMinutes,
+            sleepEndMinutes = uiState.sleepEndMinutes,
+            deepSleepWakeIntervalSec = uiState.deepSleepWakeIntervalSec,
+            deepSleepBleWaitSec = uiState.deepSleepBleWaitSec,
             onDismiss = { 
                 viewModel.stopScan()
                 showSettingsDialog = false 
@@ -238,7 +247,12 @@ fun MainScreen(
             onBackgroundServiceChange = { viewModel.setBackgroundServiceEnabled(it) },
             onReconnectChange = { viewModel.setReconnectEnabled(it) },
             onAutoConnectChange = { viewModel.setAutoConnectEnabled(it) },
-            onAutoStartChange = { viewModel.setAutoStartEnabled(it) }
+            onAutoStartChange = { viewModel.setAutoStartEnabled(it) },
+            onPowerConfigChange = { deepMin, offHrs, schedEn, daysMask, startMin, endMin, wakeSec, waitSec ->
+                viewModel.updatePowerConfig(deepMin, offHrs, schedEn, daysMask, startMin, endMin, wakeSec, waitSec)
+            },
+            onSleepNow = { viewModel.sendSleepNow() },
+            onPowerCutNow = { viewModel.sendPowerCutNow() }
         )
     }
 }

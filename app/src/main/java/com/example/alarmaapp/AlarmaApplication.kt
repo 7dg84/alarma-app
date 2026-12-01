@@ -3,6 +3,7 @@ package com.example.alarmaapp
 import android.app.Application
 import android.util.Log
 import com.example.alarmaapp.ble.BleConstants
+import com.example.alarmaapp.ble.BleManager
 import com.example.alarmaapp.repository.BleRepository
 import com.example.alarmaapp.settings.AppSettings
 import com.example.alarmaapp.widget.AlarmaWidgetReceiver
@@ -35,11 +36,19 @@ class AlarmaApplication : Application() {
     }
 
     private fun observeBleStateForWidget() {
+        var previousState: BleManager.ConnectionState? = null
         appScope.launch {
             combine(
                 bleRepository.connectionState,
                 bleRepository.statusAlarm
-            ) { _, _ -> Unit }.collect {
+            ) { state, _ -> state }.collect { state ->
+                if (state == BleManager.ConnectionState.CONNECTED &&
+                    previousState != BleManager.ConnectionState.CONNECTED
+                ) {
+                    bleRepository.syncLocalTime()
+                    bleRepository.sendPowerConfig(appSettings.values.value)
+                }
+                previousState = state
                 updateWidgets()
             }
         }

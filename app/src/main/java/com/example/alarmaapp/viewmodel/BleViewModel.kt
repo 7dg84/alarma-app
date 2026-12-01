@@ -39,6 +39,14 @@ data class BleUiState(
     val reconnectEnabled: Boolean = true,
     val autoConnectEnabled: Boolean = true,
     val autoStartEnabled: Boolean = false,
+    val deepSleepIdleMinutes: Int = 15,
+    val powerOffIdleHours: Int = 24,
+    val sleepScheduleEnabled: Boolean = false,
+    val sleepScheduleDaysMask: Int = 0b1111111,
+    val sleepStartMinutes: Int = 23 * 60,
+    val sleepEndMinutes: Int = 6 * 60,
+    val deepSleepWakeIntervalSec: Int = 60,
+    val deepSleepBleWaitSec: Int = 10,
     val errorMessage: String? = null
 )
 
@@ -83,7 +91,15 @@ class BleViewModel(application: Application) : AndroidViewModel(application) {
                         backgroundServiceEnabled = values.backgroundServiceEnabled,
                         reconnectEnabled = values.reconnectEnabled,
                         autoConnectEnabled = values.autoConnectEnabled,
-                        autoStartEnabled = values.autoStartEnabled
+                        autoStartEnabled = values.autoStartEnabled,
+                        deepSleepIdleMinutes = values.deepSleepIdleMinutes,
+                        powerOffIdleHours = values.powerOffIdleHours,
+                        sleepScheduleEnabled = values.sleepScheduleEnabled,
+                        sleepScheduleDaysMask = values.sleepScheduleDaysMask,
+                        sleepStartMinutes = values.sleepStartMinutes,
+                        sleepEndMinutes = values.sleepEndMinutes,
+                        deepSleepWakeIntervalSec = values.deepSleepWakeIntervalSec,
+                        deepSleepBleWaitSec = values.deepSleepBleWaitSec
                     )
                 }
             }
@@ -238,6 +254,44 @@ class BleViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setAutoStartEnabled(enabled: Boolean) {
         appSettings.setAutoStartEnabled(enabled)
+    }
+
+    fun updatePowerConfig(
+        deepSleepIdleMinutes: Int,
+        powerOffIdleHours: Int,
+        sleepScheduleEnabled: Boolean,
+        sleepScheduleDaysMask: Int,
+        sleepStartMinutes: Int,
+        sleepEndMinutes: Int,
+        deepSleepWakeIntervalSec: Int,
+        deepSleepBleWaitSec: Int
+    ) {
+        appSettings.updatePowerConfig(
+            deepSleepIdleMinutes = deepSleepIdleMinutes,
+            powerOffIdleHours = powerOffIdleHours,
+            sleepScheduleEnabled = sleepScheduleEnabled,
+            sleepScheduleDaysMask = sleepScheduleDaysMask,
+            sleepStartMinutes = sleepStartMinutes,
+            sleepEndMinutes = sleepEndMinutes,
+            deepSleepWakeIntervalSec = deepSleepWakeIntervalSec,
+            deepSleepBleWaitSec = deepSleepBleWaitSec
+        )
+        if (_uiState.value.isConnected) {
+            repository.syncLocalTime()
+            repository.sendPowerConfig(appSettings.values.value)
+        }
+    }
+
+    fun sendSleepNow() {
+        if (_uiState.value.isConnected) {
+            repository.sendCommand(BleConstants.COMMAND_SLEEP_NOW)
+        }
+    }
+
+    fun sendPowerCutNow() {
+        if (_uiState.value.isConnected) {
+            repository.sendCommand(BleConstants.COMMAND_POWER_CUT_NOW)
+        }
     }
 
     fun shouldAskNotificationPermission(): Boolean {
